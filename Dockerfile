@@ -62,9 +62,11 @@ RUN git clone --depth=1 https://github.com/blackploit/hash-identifier /opt/hash-
 COPY config/fetch-gh-release.sh /usr/local/bin/fetch-gh-release.sh
 RUN chmod +x /usr/local/bin/fetch-gh-release.sh
 
+# opengrep v2.1.0 (released 2026-11-25) renamed its Linux asset manylinux_x86 -> linux_x86. The
+# name stays an exact match so the `.cert` and `.sig` siblings are never taken by mistake.
 RUN --mount=type=secret,id=github_token \
     fetch-gh-release.sh opengrep/opengrep \
-        '.assets[] | select(.name == "opengrep_manylinux_x86") | .browser_download_url' \
+        '.assets[] | select(.name == "opengrep_linux_x86") | .browser_download_url' \
         /usr/local/bin/opengrep; \
     chmod +x /usr/local/bin/opengrep; \
     /usr/local/bin/opengrep --version >/dev/null || { echo "ERROR: opengrep binary invalid"; exit 1; }
